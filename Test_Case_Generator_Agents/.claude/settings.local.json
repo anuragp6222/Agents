@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p .claude/agents/test_case_generator)",
+      "Bash(mv .claude/agents/api-story-analyzer.md .claude/agents/api-test-designer.md .claude/agents/api-test-distributor.md .claude/agents/api-excel-reporter.md .claude/agents/test_case_generator/)",
+      "Bash(cp \"C:/Users/AnuragPandey3/Documents/Test_Case_Generator/.claude/skills/generate-api-tests.md\" \"C:/Users/AnuragPandey3/Documents/Test_Case_Generator/.claude/commands/generate-api-tests.md\")",
+      "Bash(cp \"C:/Users/AnuragPandey3/Documents/Test_Case_Generator/.claude/skills/clear-api-tests.md\" \"C:/Users/AnuragPandey3/Documents/Test_Case_Generator/.claude/commands/clear-api-tests.md\")",
+      "Bash(del \"C:\\\\Users\\\\AnuragPandey3\\\\Documents\\\\Test_Case_Generator\\\\output\\\\session_20260508_130000\\\\checkpoint_batch_1.json\")",
+      "Bash(del \"C:\\\\Users\\\\AnuragPandey3\\\\Documents\\\\Test_Case_Generator\\\\output\\\\session_20260508_130000\\\\us1_cases_raw.json\")",
+      "Bash(del \"C:\\\\Users\\\\AnuragPandey3\\\\Documents\\\\Test_Case_Generator\\\\output\\\\session_20260508_130000\\\\us3_signup_cases_raw.json\")",
+      "Bash(del \"C:\\\\Users\\\\AnuragPandey3\\\\Documents\\\\Test_Case_Generator\\\\output\\\\session_20260508_130000\\\\signin_cases_raw.json\")",
+      "Bash(del \"C:\\\\Users\\\\AnuragPandey3\\\\Documents\\\\Test_Case_Generator\\\\output\\\\session_20260508_130000\\\\distributed_tests_compact.json\")"
+    ]
+  }
+}

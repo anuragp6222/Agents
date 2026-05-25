@@ -1,0 +1,21 @@
+{
+  "session_id": "session_20260508_120000",
+  "started_at": "2026-05-08T12:00:00Z",
+  "status": "completed",
+  "project_name": "Travel Agency API (Sprint 1)",
+  "base_url": "http://localhost:8080/api/v1",
+  "auth_type": "Bearer Token",
+  "testing_tool": "RestAssured + TestNG + Postman + BDD Cucumber",
+  "output_format": "excel",
+  "qa_team": ["QA_1", "QA_2"],
+  "distribution_strategy": "equal",
+  "special_requests": "Generate test cases ONLY for User Stories 4, 5, and 6. Generate at least 30 test cases per endpoint.",
+  "input_files": {
+    "config.json": "input/config.json",
+    "AllUserStory.md": "input/AllUserStory.md",
+    "business_rules.md": "input/business_rules.md",
+    "Required_Test_Cases_of_UserStory.md": "input/Required_Test_Cases_of_UserStory.md",
+    "openapi_travel_agency_sprint1_v1_api_end_point_in_JSON.json": "input/openapi_travel_agency_sprint1_v1_api_end_point_in_JSON.json",
+    "openapi_travel_agency_sprint1_v1_api_end_point_in_Swagger.html": "input/openapi_travel_agency_sprint1_v1_api_end_point_in_Swagger.html"
+  }
+}

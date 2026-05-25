@@ -1,0 +1,17 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: test-case-generator
+
+app:
+  llm:
+    provider: github-copilot
+    model: ${LLM_MODEL:gpt-4.1}
+    base-url: https://models.inference.ai.azure.com
+    api-key: ${GITHUB_MODELS_API_KEY:}
+    max-output-tokens: 4000
+    temperature: 0.05
+  parser:
+    max-extracted-characters: 120000

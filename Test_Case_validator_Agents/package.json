@@ -1,0 +1,29 @@
+{
+  "name": "api-test-validator-agent",
+  "version": "1.0.0",
+  "description": "Multi-agent system for API test validation, defect analysis, and bug reporting",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "validate": "node main.js --mode=full",
+    "analyze": "node main.js --mode=analyze-only",
+    "fix": "node main.js --mode=fix-only",
+    "report": "node main.js --mode=report-only",
+    "install-deps": "npm install && npm install -g newman newman-reporter-htmlextra newman-reporter-allure allure-commandline"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.0",
+    "commander": "^12.0.0",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1",
+    "dotenv": "^16.4.5",
+    "glob": "^10.3.10",
+    "fs-extra": "^11.2.0",
+    "lodash": "^4.17.21",
+    "dayjs": "^1.11.10",
+    "table": "^6.8.1",
+    "inquirer": "^8.2.6"
+  },
+  "author": "QA Automation Team",
+  "license": "MIT"
+}

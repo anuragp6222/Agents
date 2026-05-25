@@ -1,0 +1,86 @@
+{
+  "session_id": "session_20260511_043311",
+  "project": "OpenAPI Travel Agency (Sprint 1)",
+  "base_url": "http://localhost:8080/api/v1",
+  "endpoints": [
+    {
+      "id": "EP_01",
+      "method": "POST",
+      "path": "/auth/sign-in",
+      "summary": "Authenticate a registered user with email and password and return a JWT token for session management.",
+      "auth_required": false,
+      "user_stories": ["US_2", "US_3"],
+      "request_fields": [
+        {"name": "email", "type": "string", "required": true, "constraints": "valid email format (format: email)"},
+        {"name": "password", "type": "string", "required": true, "constraints": "format: password, non-empty"}
+      ],
+      "query_params": [],
+      "path_params": [],
+      "responses": {
+        "success": {"status": 200, "required_fields": ["idToken", "role", "userName", "email"], "forbidden_fields": ["password", "hashedPassword"]},
+        "errors": [
+          {"status": 400, "condition": "Wrong password or email provided — credentials do not match any stored account"}
+        ]
+      }
+    },
+    {
+      "id": "EP_02",
+      "method": "GET",
+      "path": "/bookings",
+      "summary": "Get a paginated list of bookings for a specific authenticated user by userId query parameter.",
+      "auth_required": true,
+      "user_stories": ["US_2", "US_6"],
+      "request_fields": [],
+      "query_params": [
+        {"name": "userId", "type": "string", "required": true, "min": null, "max": null, "enum": []}
+      ],
+      "path_params": [],
+      "responses": {
+        "success": {"status": 200, "required_fields": ["bookings"], "forbidden_fields": ["password", "hashedPassword"]},
+        "errors": [
+          {"status": 401, "condition": "Missing or invalid JWT Bearer token"},
+          {"status": 403, "condition": "Authenticated user attempts to access bookings belonging to a different userId"}
+        ]
+      }
+    }
+  ],
+  "bva_boundaries": [
+    {"endpoint": "POST /auth/sign-in", "field": "email", "min": 1, "max": null},
+    {"endpoint": "POST /auth/sign-in", "field": "password", "min": 1, "max": null}
+  ],
+  "equivalence_partitions": [
+    {"endpoint": "POST /auth/sign-in", "field": "email", "valid": ["user@example.com", "user+tag@domain.co.uk", "user.name@sub.domain.com"], "invalid": ["missing @ symbol (e.g. userexample.com)", "no domain (e.g. user@)", "no TLD (e.g. user@domain)", "empty string", "whitespace only", "null value", "non-string type (e.g. integer 12345)", "XSS payload (<script>alert(1)</script>@x.com)", "SQL injection payload (\" OR 1=1 --)"]},
+    {"endpoint": "POST /auth/sign-in", "field": "password", "valid": ["password123", "P@ssw0rd!", "correctPasswordForAccount"], "invalid": ["empty string", "whitespace only", "null value", "wrong password for existing account", "non-string type", "extremely long string (>10000 chars)", "SQL injection payload (' OR '1'='1)", "XSS payload (<img src=x onerror=alert(1)>)"]},
+    {"endpoint": "GET /bookings", "field": "userId", "valid": ["123e4567-e89b-12d3-a456-426614174000"], "invalid": ["non-UUID string (e.g. abc123)", "empty string", "omitted entirely", "UUID of a different user (IDOR test)", "malformed UUID (e.g. 123-456)"]}
+  ],
+  "auth_matrix": [
+    {"endpoint": "POST /auth/sign-in", "auth_required": false, "scheme": "none"},
+    {"endpoint": "GET /bookings", "auth_required": true, "scheme": "bearerAuth"}
+  ],
+  "state_machine": {
+    "resource": "Booking",
+    "states": ["PENDING", "CONFIRMED", "CANCELLED", "FINISHED"],
+    "valid_transitions": [["PENDING", "CONFIRMED"], ["PENDING", "CANCELLED"], ["CONFIRMED", "CANCELLED"], ["CONFIRMED", "FINISHED"]],
+    "invalid_transitions": [["FINISHED", "CANCELLED"], ["FINISHED", "PENDING"], ["FINISHED", "CONFIRMED"], ["CANCELLED", "CONFIRMED"], ["CANCELLED", "PENDING"], ["CANCELLED", "FINISHED"]]
+  },
+  "business_rules": [
+    {"id": "BR_01", "description": "A registered user must provide a valid email and correct matching password to successfully sign in; mismatched or unregistered credentials return 400.", "applies_to": ["POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_02", "description": "Upon successful sign-in the system returns a JWT (idToken), the user's assigned role (CUSTOMER, TRAVEL_AGENT, or ADMIN), full name, and email — the password must never appear in any response.", "applies_to": ["POST /auth/sign-in"], "violation_response": 500},
+    {"id": "BR_03", "description": "All endpoints except /auth/* require a valid JWT Bearer token in the Authorization header; missing or expired tokens must be rejected with 401.", "applies_to": ["GET /bookings"], "violation_response": 401},
+    {"id": "BR_04", "description": "A user may only retrieve their own bookings; attempting to access another user's bookings via a different userId constitutes an IDOR violation and must be rejected with 403.", "applies_to": ["GET /bookings"], "violation_response": 403},
+    {"id": "BR_05", "description": "The system automatically assigns the TRAVEL_AGENT role when the registering email is in the pre-defined Travel Agent list; otherwise the CUSTOMER role is assigned — the assigned role is reflected in the sign-in response.", "applies_to": ["POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_06", "description": "The user must remain logged in across sessions; the JWT issued on sign-in must be valid for subsequent authenticated requests until it expires.", "applies_to": ["POST /auth/sign-in", "GET /bookings"], "violation_response": 401},
+    {"id": "BR_07", "description": "Input fields (email, password) must not be empty or whitespace-only; whitespace-only values are treated as empty and rejected with 400.", "applies_to": ["POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_08", "description": "Error responses must not expose internal stack traces, database details, or hashed passwords to prevent information leakage.", "applies_to": ["POST /auth/sign-in", "GET /bookings"], "violation_response": 400},
+    {"id": "BR_09", "description": "Rate limiting must be enforced on the sign-in endpoint; more than 10 failed login attempts within 5 minutes must trigger a 429 response or account lockout to prevent brute force attacks.", "applies_to": ["POST /auth/sign-in"], "violation_response": 429},
+    {"id": "BR_10", "description": "Upon successful authentication the user is redirected to their dashboard, which requires fetching their bookings list using the JWT obtained from sign-in.", "applies_to": ["POST /auth/sign-in", "GET /bookings"], "violation_response": 401}
+  ],
+  "security_surface": [
+    {"endpoint": "POST /auth/sign-in", "vulnerable_fields": ["email", "password"], "risks": ["SQL injection", "XSS", "brute force", "credential stuffing", "account enumeration"]},
+    {"endpoint": "GET /bookings", "vulnerable_fields": ["userId"], "risks": ["IDOR (Insecure Direct Object Reference)", "SQL injection", "UUID enumeration"]}
+  ],
+  "response_contracts": [
+    {"endpoint": "POST /auth/sign-in", "success_status": 200, "required_fields": ["idToken", "role", "userName", "email"], "forbidden_fields": ["password", "hashedPassword"], "content_type": "application/json"},
+    {"endpoint": "GET /bookings", "success_status": 200, "required_fields": ["bookings"], "forbidden_fields": ["password", "hashedPassword"], "content_type": "application/json"}
+  ]
+}

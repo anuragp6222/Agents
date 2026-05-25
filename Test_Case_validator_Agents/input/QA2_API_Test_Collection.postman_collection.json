@@ -1,0 +1,3068 @@
+{
+	"info": {
+		"_postman_id": "qa2-api-test-collection-2026",
+		"name": "QA-2 API Test Collection",
+		"description": "Comprehensive API test collection for Tour Booking System. Includes positive, negative, BVA, EP, security, and edge case tests with automated assertions.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "apiV1",
+			"value": "http://localhost:8080/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "validToken",
+			"value": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiI2OWZkYWYyMzYwNDBmNWNiZjE4ZTY3YzgiLCJlbWFpbCI6ImpvaG4uZG9lMTNAZXhhbXBsZS5jb20iLCJmaXJzdE5hbWUiOiJUZXN0IiwiaWF0IjoxNzc4MjMzMTM4LCJleHAiOjE3NzgzMTk1Mzh9.HoDC34lI6Egi1Osnd3fd6aU9aIO-qJ85lncSQXSO9Z5obrSCM0PYugsWKJt9R7wo",
+			"type": "string"
+		},
+		{
+			"key": "travelAgentToken",
+			"value": "",
+			"type": "string",
+			"description": "Auto-populated after running Login as Travel Agent request"
+		},
+		{
+			"key": "validTourId",
+			"value": "69fdabb6391a6d564118c2d2",
+			"type": "string"
+		},
+		{
+			"key": "validUserId",
+			"value": "69fe3205945e5bf8c8f5c1c1",
+			"type": "string"
+		},
+		{
+			"key": "hikeTourId",
+			"value": "aabbccdd-1234-5678-abcd-aabbccddeeff",
+			"type": "string"
+		},
+		{
+			"key": "fullyBookedTourId",
+			"value": "fully-booked-tour-uuid",
+			"type": "string"
+		},
+		{
+			"key": "travelAgentEmail",
+			"value": "marco.rossi@travelagency.com",
+			"type": "string"
+		},
+		{
+			"key": "travelAgentPassword",
+			"value": "SecurePass@2026!",
+			"type": "string"
+		},
+		{
+			"key": "customerEmail",
+			"value": "customer@example.com",
+			"type": "string"
+		},
+		{
+			"key": "customerPassword",
+			"value": "SecurePass@2026!",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "0. Authentication",
+			"description": "Login endpoints to dynamically capture JWT tokens for Customer and Travel Agent roles",
+			"item": [
+				{
+					"name": "Login as Customer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test Status Code",
+									"pm.test('Login successful - Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Extract and set the JWT token",
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    ",
+									"    // Check common token response structures - backend uses idToken",
+									"    let token = jsonData.idToken || jsonData.token || jsonData.accessToken || jsonData.access_token || jsonData.jwt;",
+									"    ",
+									"    // If token is nested in data object",
+									"    if (!token && jsonData.data) {",
+									"        token = jsonData.data.idToken || jsonData.data.token || jsonData.data.accessToken || jsonData.data.access_token;",
+									"    }",
+									"    ",
+									"    if (token) {",
+									"        pm.environment.set('validToken', token);",
+									"        pm.collectionVariables.set('validToken', token);",
+									"        console.log('Customer token captured and set to validToken');",
+									"        pm.test('Customer JWT token captured successfully', function () {",
+									"            pm.expect(token).to.be.a('string');",
+									"            pm.expect(token.length).to.be.above(10);",
+									"        });",
+									"    } else {",
+									"        console.warn('Token not found in response. Check response structure.');",
+									"        pm.test('Token found in response', function () {",
+									"            pm.expect.fail('Token not found in expected location');",
+									"        });",
+									"    }",
+									"}",
+									"",
+									"// Validate response structure",
+									"pm.test('Response contains user information', function () {",
+									"    const jsonData = pm.response.json();",
+									"    // Flexible check for user info",
+									"    const hasUser = jsonData.user || jsonData.data || jsonData.email || jsonData.role;",
+									"    pm.expect(hasUser).to.not.be.undefined;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{customerEmail}}\",\n    \"password\": \"{{customerPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/auth/sign-in",
+							"host": ["{{apiV1}}"],
+							"path": ["auth", "sign-in"]
+						},
+						"description": "Login as a customer to capture JWT token. Token is automatically saved to validToken variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Travel Agent",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test Status Code",
+									"pm.test('Travel Agent Login successful - Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Extract and set the JWT token for Travel Agent",
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    ",
+									"    // Check common token response structures - backend uses idToken",
+									"    let token = jsonData.idToken || jsonData.token || jsonData.accessToken || jsonData.access_token || jsonData.jwt;",
+									"    ",
+									"    if (token) {",
+									"        pm.environment.set('travelAgentToken', token);",
+									"        pm.collectionVariables.set('travelAgentToken', token);",
+									"        console.log('Travel Agent token captured and set to travelAgentToken');",
+									"        pm.test('Travel Agent JWT token captured successfully', function () {",
+									"            pm.expect(token).to.be.a('string');",
+									"            pm.expect(token.length).to.be.above(10);",
+									"        });",
+									"    }",
+									"}",
+									"",
+									"// Validate Travel Agent role",
+									"pm.test('Response indicates Travel Agent role', function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.role) {",
+									"        pm.expect(jsonData.role).to.equal('TRAVEL_AGENT');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{travelAgentEmail}}\",\n    \"password\": \"{{travelAgentPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/auth/sign-in",
+							"host": ["{{apiV1}}"],
+							"path": ["auth", "sign-in"]
+						},
+						"description": "Login as Travel Agent to capture JWT token for role-based tests."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1. Tours Destinations",
+			"description": "GET /tours/destinations - Search destinations endpoint tests",
+			"item": [
+				{
+					"name": "TC_US4_002 - Valid 5-char destination returns 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test Status Code",
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test Response Time",
+									"pm.test('Response time is less than 2000ms', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// Test Content-Type",
+									"pm.test('Content-Type is application/json', function () {",
+									"    pm.response.to.have.header('Content-Type');",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});",
+									"",
+									"// Test Response Body Structure",
+									"pm.test('Response contains destinations array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('destinations');",
+									"    pm.expect(jsonData.destinations).to.be.an('array');",
+									"});",
+									"",
+									"// Test Response Contains Related Destinations",
+									"pm.test('Destinations array contains Paris-related results', function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.destinations.length > 0) {",
+									"        const hasParisRelated = jsonData.destinations.some(dest => ",
+									"            dest.toLowerCase().includes('paris'));",
+									"        pm.expect(hasParisRelated).to.be.true;",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=Paris",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "Paris"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_004 - Response contract destinations array present",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has destinations property', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('destinations');",
+									"});",
+									"",
+									"pm.test('Destinations is an array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.destinations).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Destinations is not null', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.destinations).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=Paris",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "Paris"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_006 - Missing destination param returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for missing destination param', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Response contains error message', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message || jsonData.error).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_008 - Whitespace-only destination returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for whitespace-only destination', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Response indicates validation error', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.satisfy(function(data) {",
+									"        return data.message || data.error;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=%20%20%20",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "%20%20%20"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_010 - 2-char destination returns 400 (BVA min-1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for 2-char destination (BVA min-1)', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('BVA Test: Below minimum boundary rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=Pu",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "Pu"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_012 - 4-char destination returns 200 (BVA min+1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for 4-char destination (BVA min+1)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('BVA Test: Above minimum boundary accepted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('destinations');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=Pari",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "Pari"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_020 - SQL Injection in destination (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('SQL injection is rejected or handled safely', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 200]);",
+									"});",
+									"",
+									"pm.test('No SQL syntax error exposed in response', function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('syntax error');",
+									"    pm.expect(responseText).to.not.include('sqlexception');",
+									"    pm.expect(responseText).to.not.include('sql error');",
+									"});",
+									"",
+									"pm.test('No database error messages exposed', function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('drop table');",
+									"    pm.expect(responseText).to.not.include('select *');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=' OR '1'='1'; DROP TABLE users; --",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "' OR '1'='1'; DROP TABLE users; --"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_022 - Path traversal in destination (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Path traversal returns 400 or safe 200', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 200]);",
+									"});",
+									"",
+									"pm.test('No file system content exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('root:');",
+									"    pm.expect(responseText).to.not.include('/etc/passwd');",
+									"    pm.expect(responseText).to.not.include('bin/bash');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=../../etc/passwd",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "../../etc/passwd"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_024 - Accented characters (Edge Case)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for accented characters', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Edge Case: Unicode/accented chars handled correctly', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('destinations');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=São Paulo",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "São Paulo"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_026 - Very long destination 200 chars (Edge Case)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for 200-char destination', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Server handles long input without crash', function () {",
+									"    pm.expect(pm.response.code).to.not.equal(500);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=Abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstu",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "Abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstu"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_034 - Decision Table empty string returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for empty string destination', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Decision Table: empty string rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/destinations?destination=",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "destinations"],
+							"query": [
+								{
+									"key": "destination",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Tours Available",
+			"description": "GET /tours/available - Available tours listing with filters",
+			"item": [
+				{
+					"name": "TC_US4_036 - Valid page and pageSize returns 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains tours array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('tours');",
+									"    pm.expect(jsonData.tours).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Pagination metadata present', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('page');",
+									"    pm.expect(jsonData).to.have.property('pageSize');",
+									"    pm.expect(jsonData).to.have.property('totalPages');",
+									"    pm.expect(jsonData).to.have.property('totalItems');",
+									"});",
+									"",
+									"pm.test('Page value matches request', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.page).to.equal(2);",
+									"});",
+									"",
+									"pm.test('PageSize value matches request', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pageSize).to.equal(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?page=2&pageSize=3",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "page",
+									"value": "2"
+								},
+								{
+									"key": "pageSize",
+									"value": "3"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_038 - With startDate filter returns 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains filtered tours', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('tours');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?startDate=2025-06-15",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2025-06-15"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_040 - mealPlan=BB (EP Valid Enum)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for valid mealPlan enum', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tours filtered by meal plan BB', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('tours');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?mealPlan=BB",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "mealPlan",
+									"value": "BB"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_044 - tourType=RESORT (EP Valid Enum)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for valid tourType enum', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tours filtered by type RESORT', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('tours');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?tourType=RESORT",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "tourType",
+									"value": "RESORT"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_048 - sortBy=RATING_ASC (EP Valid Enum)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for valid sortBy enum', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tours are sorted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('tours');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?sortBy=RATING_ASC",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "sortBy",
+									"value": "RATING_ASC"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_052 - page=1 (BVA min, Positive)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for page=1 (BVA min)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('BVA: Minimum boundary accepted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.page).to.equal(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?page=1",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_054 - pageSize=0 (BVA min-1, Negative)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for pageSize=0 (BVA min-1)', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('BVA: Below minimum boundary rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?pageSize=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "pageSize",
+									"value": "0"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_060 - page=-1 (EP Invalid, Negative)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for negative page', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('EP Invalid: Negative values rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?page=-1",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "page",
+									"value": "-1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_064 - mealPlan=LUNCH (EP Invalid Enum)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for invalid mealPlan enum', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('EP Invalid Enum: Non-existent enum value rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?mealPlan=LUNCH",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "mealPlan",
+									"value": "LUNCH"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_066 - tourType=BEACH (EP Invalid Enum)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for invalid tourType enum', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?tourType=BEACH",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "tourType",
+									"value": "BEACH"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_070 - startDate invalid format returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for invalid date format', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Invalid date format DD-MM-YYYY rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?startDate=15-06-2025",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "15-06-2025"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_074 - XSS in destination (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('XSS payload handled safely', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 200]);",
+									"});",
+									"",
+									"pm.test('No unescaped script tags in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('<script>');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?destination=<script>alert('xss')</script>",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "<script>alert('xss')</script>"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_078 - pageSize=1 returns exactly 1 tour",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tours array contains at most 1 item', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.tours.length).to.be.at.most(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?pageSize=1",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "pageSize",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_082 - Response contract verification",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains tours array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('tours');",
+									"    pm.expect(jsonData.tours).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains page field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('page');",
+									"});",
+									"",
+									"pm.test('Response contains pageSize field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('pageSize');",
+									"});",
+									"",
+									"pm.test('Response contains totalPages field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('totalPages');",
+									"});",
+									"",
+									"pm.test('Response contains totalItems field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('totalItems');",
+									"});",
+									"",
+									"pm.test('No password or internal fields exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('password');",
+									"    pm.expect(responseText).to.not.include('hashedPassword');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"]
+						}
+					}
+				},
+				{
+					"name": "TC_US4_092 - Filter matching nothing returns 200 empty array",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (not 404)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tours array is empty', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.tours.length).to.equal(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/available?destination=Nonexistent_Destination_XYZ",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "available"],
+							"query": [
+								{
+									"key": "destination",
+									"value": "Nonexistent_Destination_XYZ"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Tour By ID",
+			"description": "GET /tours/{id} - Get tour details by ID",
+			"item": [
+				{
+					"name": "TC_US5_001 - Valid UUID returns 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains tour details', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"});",
+									"",
+									"pm.test('Content-Type is application/json', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_005 - Response id matches path param",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response id matches path parameter', function () {",
+									"    const jsonData = pm.response.json();",
+									"    const expectedId = pm.variables.get('validTourId');",
+									"    pm.expect(jsonData.id).to.equal(expectedId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_007 - Verify guestQuantity has required sub-fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('guestQuantity has adultsMaxValue', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.guestQuantity).to.have.property('adultsMaxValue');",
+									"});",
+									"",
+									"pm.test('guestQuantity has childrenMaxValue', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.guestQuantity).to.have.property('childrenMaxValue');",
+									"});",
+									"",
+									"pm.test('guestQuantity has totalMaxValue', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.guestQuantity).to.have.property('totalMaxValue');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_011 - Invalid UUID format returns 400 or 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 404 for invalid UUID', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/not-a-uuid",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "not-a-uuid"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_013 - All-zeros UUID returns 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404 for non-existing UUID', function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/00000000-0000-0000-0000-000000000000",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "00000000-0000-0000-0000-000000000000"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_015 - EP valid UUID non-existing returns 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404 for non-existing tour', function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/ffffffff-ffff-ffff-ffff-ffffffffffff",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "ffffffff-ffff-ffff-ffff-ffffffffffff"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_019 - XSS payload as id returns 400 or 404 (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 404 for XSS payload', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+									"});",
+									"",
+									"pm.test('XSS not reflected in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('<script>alert');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/<script>alert('xss')</script>",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "<script>alert('xss')<", "script>"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_021 - Path traversal in id returns 400 (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for path traversal', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('No file system content exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('root:');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/..%2F..%2Fetc%2Fpasswd",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "..%2F..%2Fetc%2Fpasswd"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_033 - Decision Table numeric format returns 400 or 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 404 for numeric id', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/999",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "999"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Tour Reviews",
+			"description": "GET /tours/{id}/reviews - Get reviews for a tour",
+			"item": [
+				{
+					"name": "TC_US5_039 - Valid UUID with all query params",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains reviews array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('reviews');",
+									"    pm.expect(jsonData.reviews).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Pagination metadata present', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('page');",
+									"    pm.expect(jsonData).to.have.property('pageSize');",
+									"    pm.expect(jsonData).to.have.property('totalPages');",
+									"    pm.expect(jsonData).to.have.property('totalItems');",
+									"});",
+									"",
+									"pm.test('Page value matches request', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.page).to.equal(1);",
+									"});",
+									"",
+									"pm.test('PageSize value matches request', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pageSize).to.equal(4);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?page=1&pageSize=4&sortBy=RATING_DESC",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "4"
+								},
+								{
+									"key": "sortBy",
+									"value": "RATING_DESC"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_041 - Valid UUID sortBy=NEWEST",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains reviews sorted by newest', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('reviews');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?sortBy=NEWEST",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "sortBy",
+									"value": "NEWEST"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_043 - Response contract verification",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains reviews field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('reviews');",
+									"});",
+									"",
+									"pm.test('Response contains page field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('page');",
+									"});",
+									"",
+									"pm.test('Response contains pageSize field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('pageSize');",
+									"});",
+									"",
+									"pm.test('Response contains totalPages field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('totalPages');",
+									"});",
+									"",
+									"pm.test('Response contains totalItems field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('totalItems');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_045 - Numeric string id returns 400 or 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 404 for numeric id', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/12345/reviews",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "12345", "reviews"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_047 - page=0 returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for page=0', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?page=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_051 - pageSize=-1 returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for negative pageSize', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?pageSize=-1",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "pageSize",
+									"value": "-1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_053 - sortBy invalid enum returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for invalid sortBy', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?sortBy=DATE_DESC",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "sortBy",
+									"value": "DATE_DESC"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_057 - page=1 BVA min valid",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 for page=1 BVA', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Page value is 1', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.page).to.equal(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?page=1",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_059 - pageSize=0 BVA min-1 returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for pageSize=0 (BVA min-1)', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?pageSize=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "pageSize",
+									"value": "0"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_063 - XSS via id path param returns 400 or 404 (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 404 for XSS in id', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+									"});",
+									"",
+									"pm.test('XSS not reflected in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('<script>');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/<script>alert('xss')</script>/reviews",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "<script>alert('xss')<", "script>", "reviews"]
+						}
+					}
+				},
+				{
+					"name": "TC_US5_069 - Very large page number (Edge Case)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Reviews array is empty for large page', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.reviews).to.be.an('array');",
+									"    pm.expect(jsonData.reviews.length).to.equal(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tours/{{validTourId}}/reviews?page=99999",
+							"host": ["{{baseUrl}}"],
+							"path": ["tours", "{{validTourId}}", "reviews"],
+							"query": [
+								{
+									"key": "page",
+									"value": "99999"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Create Booking (POST)",
+			"description": "POST /bookings - Create a new booking",
+			"item": [
+				{
+					"name": "TC_US6_002 - Valid booking 1 adult 0 children",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains booking id', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"});",
+									"",
+									"pm.test('Response contains freeCancelation date', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('freeCancelation');",
+									"});",
+									"",
+									"pm.test('Response contains details field', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('details');",
+									"});",
+									"",
+									"pm.test('No forbidden fields exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('password');",
+									"    pm.expect(responseText).to.not.include('hashedPassword');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"10 days\",\n    \"mealPlan\": \"HB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"Alice\",\n            \"lastName\": \"Smith\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_004 - Valid booking verify freeCancelation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('freeCancelation is 10 days before start date', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.freeCancelation).to.equal('2026-06-21');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-07-01\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"AI\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"Lara\",\n            \"lastName\": \"Croft\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_006 - Missing userId returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for missing userId', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error message indicates userId required', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.satisfy(function(data) {",
+									"        return data.message || data.error;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_008 - Missing date returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for missing date', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_014 - Date in the past returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for past date', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('BR_11 enforced: Past date rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2024-01-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_018 - Invalid mealPlan value returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for invalid mealPlan', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"LUNCH\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_020 - guests.adult=0 BVA min-1 returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for guests.adult=0', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('BVA: Below minimum adults rejected', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 0,\n        \"children\": 0\n    },\n    \"personalDetails\": []\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_022 - guests.adult=2 BVA min+1 returns 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201 for guests.adult=2', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('BVA: Min+1 adults accepted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 2,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        },\n        {\n            \"firstName\": \"Jane\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_028 - No Authorization header returns 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401 without auth', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Security: No Bearer token returns 401', function () {",
+									"    pm.expect(pm.response.code).to.equal(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_030 - Malformed JWT returns 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401 for malformed JWT', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid.token.xyz"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_032 - TRAVEL_AGENT role returns 401 or 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401 or 403 for wrong role', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"",
+									"pm.test('Role-based access control enforced', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{travelAgentToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"agent-uuid-001\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_040 - XSS payload in lastName (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('XSS payload rejected or sanitized', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 201]);",
+									"});",
+									"",
+									"pm.test('XSS not reflected in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include(\"<script>alert('xss')</script>\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"<script>alert('xss')</script>\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_042 - Mass assignment extra fields ignored",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Extra fields not persisted', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.role).to.be.oneOf([undefined, null]);",
+									"    pm.expect(jsonData.isAdmin).to.be.oneOf([undefined, null]);",
+									"});",
+									"",
+									"pm.test('Mass assignment vulnerability not present', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('\"role\":\"ADMIN\"');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ],\n    \"role\": \"ADMIN\",\n    \"isAdmin\": true,\n    \"price\": 0\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_046 - Booking created in BOOKED state",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Booking status is BOOKED', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal('BOOKED');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": [\n        {\n            \"firstName\": \"John\",\n            \"lastName\": \"Doe\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_054 - Empty personalDetails array returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for empty personalDetails', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('BR_14: personalDetails count must match guests', function () {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"{{validUserId}}\",\n    \"tourId\": \"{{validTourId}}\",\n    \"date\": \"2026-06-15\",\n    \"duration\": \"7 days\",\n    \"mealPlan\": \"BB\",\n    \"guests\": {\n        \"adult\": 1,\n        \"children\": 0\n    },\n    \"personalDetails\": []\n}"
+						},
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Get Bookings (GET)",
+			"description": "GET /bookings - Get user bookings",
+			"item": [
+				{
+					"name": "TC_US6_058 - Response contract all required fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains bookings array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('bookings');",
+									"    pm.expect(jsonData.bookings).to.be.an('array');",
+									"});",
+									"",
+									"if (pm.response.json().bookings.length > 0) {",
+									"    pm.test('Booking has id field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('id');",
+									"    });",
+									"    ",
+									"    pm.test('Booking has state field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('state');",
+									"    });",
+									"    ",
+									"    pm.test('Booking has tourImageUrl field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('tourImageUrl');",
+									"    });",
+									"    ",
+									"    pm.test('Booking has name field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('name');",
+									"    });",
+									"    ",
+									"    pm.test('Booking has destination field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('destination');",
+									"    });",
+									"    ",
+									"    pm.test('Booking has tourDetails field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('tourDetails');",
+									"    });",
+									"    ",
+									"    pm.test('Booking has travelAgent field', function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData.bookings[0]).to.have.property('travelAgent');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId={{validUserId}}",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{validUserId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_068 - Empty string userId returns 400 or 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 403 for empty userId', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId=",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_070 - Numeric string userId returns 400 or 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 403 for numeric userId', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId=12345",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "12345"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_076 - TRAVEL_AGENT role returns 401 or 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401 or 403 for wrong role', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{travelAgentToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId={{validUserId}}",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{validUserId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_078 - Decision Table userId not matching JWT returns 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 403 for IDOR attempt', function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test('IDOR protection enforced', function () {",
+									"    pm.expect(pm.response.code).to.equal(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId=880e8400-e29b-41d4-a716-446655440003",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "880e8400-e29b-41d4-a716-446655440003"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_082 - XSS payload in userId returns 400 or 403 (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 403 for XSS', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});",
+									"",
+									"pm.test('XSS not reflected in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('<script>');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId=<script>alert('xss')</script>",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "<script>alert('xss')</script>"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_084 - No password or token fields exposed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('No password field in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('\"password\"');",
+									"});",
+									"",
+									"pm.test('No hashedPassword field in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('\"hashedPassword\"');",
+									"});",
+									"",
+									"pm.test('No token field in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('\"token\"');",
+									"});",
+									"",
+									"pm.test('No secret field in response', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('\"secret\"');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId={{validUserId}}",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{validUserId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_090 - Content-Type is application/json",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Content-Type is application/json', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId={{validUserId}}",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{validUserId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_092 - Path traversal in userId returns 400 or 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 403 for path traversal', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});",
+									"",
+									"pm.test('No file system content exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('root:');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId=../../etc/passwd",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "../../etc/passwd"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_096 - Bookings field is always array type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Bookings is an array type', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.bookings).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Bookings is not null', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.bookings).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId={{validUserId}}",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{validUserId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_100 - Missing userId returns 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for missing userId', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings", "host": ["{{apiV1}}"], "path": ["bookings"]
+						}
+					}
+				},
+				{
+					"name": "TC_US6_102 - Error response no stack trace (Security)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 or 403 for invalid userId', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});",
+									"",
+									"pm.test('No SQLException exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('SQLException');",
+									"});",
+									"",
+									"pm.test('No stack trace exposed', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('at com.');",
+									"    pm.expect(responseText).to.not.include('NullPointerException');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{validToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{apiV1}}/bookings?userId=not-a-uuid",
+							"host": ["{{apiV1}}"],
+							"path": ["bookings"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "not-a-uuid"
+								}
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+
+

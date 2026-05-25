@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLD Test Case Generator</title>
+  <style>
+    :root {
+      --bg: #060b1a;
+      --card: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #9aa7bd;
+      --accent: #4f46e5;
+      --accent2: #06b6d4;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, #1d4ed8 0%, transparent 55%),
+                  radial-gradient(1200px 600px at 100% 0%, #7c3aed 0%, transparent 45%),
+                  var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 999px;
+      filter: blur(70px);
+      opacity: 0.2;
+      animation: float 14s ease-in-out infinite;
+    }
+
+    .blob.one { background: #22d3ee; top: -100px; left: -120px; }
+    .blob.two { background: #6366f1; bottom: -120px; right: -80px; animation-delay: -4s; }
+    .blob.three { background: #c026d3; top: 30%; left: 60%; animation-delay: -8s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-18px) translateX(14px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 26px auto;
+      padding: 0 16px 24px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: #bfdbfe;
+      font-size: 12px;
+      background: rgba(30, 41, 59, 0.4);
+    }
+
+    .chip::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 15px 40px rgba(2, 6, 23, 0.35);
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+    }
+
+    textarea { min-height: 88px; resize: vertical; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .primary {
+      flex: 1;
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
+    }
+
+    .secondary {
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .status {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      border-radius: 999px;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .output-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .output-rendered {
+      margin-top: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 12px;
+      padding: 14px;
+      height: 560px;
+      overflow: auto;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .output-rendered h1,
+    .output-rendered h2,
+    .output-rendered h3 {
+      margin: 14px 0 8px;
+      color: #dbeafe;
+    }
+
+    .output-rendered p {
+      margin: 8px 0;
+      color: #e2e8f0;
+    }
+
+    .output-rendered table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .output-rendered th,
+    .output-rendered td {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+      color: #e2e8f0;
+    }
+
+    .output-rendered th {
+      background: rgba(37, 99, 235, 0.25);
+      color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .output-rendered code {
+      background: rgba(30, 41, 59, 0.8);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    pre {
+      margin: 0;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 12px;
+      padding: 14px;
+      height: 560px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .error { color: #fecaca; }
+    .ok { color: #bbf7d0; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .output-rendered { height: 420px; }
+      .hero { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+    <div class="blob three"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1 class="title">LLD Test Case Generator</h1>
+        <p class="subtitle">Professional QA coverage from your LLD: valid, invalid, edge, security, and non-functional scenarios.</p>
+      </div>
+      <div class="chip">Spring Boot + Copilot + Sonnet</div>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>Input</h2>
+        <form id="generatorForm">
+          <div class="field">
+            <label for="file">LLD File</label>
+            <input id="file" name="file" type="file" required />
+          </div>
+
+          <div class="field">
+            <label for="outputFormat">Output Format</label>
+            <select id="outputFormat" name="outputFormat">
+              <option value="markdown" selected>markdown</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="seniorityFocus">Seniority Focus</label>
+            <input id="seniorityFocus" name="seniorityFocus" value="Senior QA architect" required />
+          </div>
+
+          <div class="field">
+            <label for="domainContext">Domain Context</label>
+            <textarea id="domainContext" name="domainContext" placeholder="Ex: TA operations reporting platform"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="assumptions">Assumptions</label>
+            <textarea id="assumptions" name="assumptions" placeholder="Ex: Multi-tenant, RBAC, API-first architecture"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button id="generateBtn" class="primary" type="submit">Generate</button>
+            <button id="clearBtn" class="secondary" type="button">Clear</button>
+          </div>
+
+          <div id="status" class="status"><span id="spinner" class="spinner"></span><span id="statusText">Ready.</span></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="output-head">
+          <h2 style="margin:0;">Generated Output</h2>
+          <div class="btn-row" style="margin:0;">
+            <button id="copyBtn" class="secondary" type="button">Copy</button>
+            <button id="downloadBtn" class="secondary" type="button">Download</button>
+          </div>
+        </div>
+        <div id="meta" class="meta">No response yet.</div>
+        <div id="outputRendered" class="output-rendered">No output yet.</div>
+        <pre id="output" style="display:none;">No output yet.</pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('generatorForm');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+    const statusText = document.getElementById('statusText');
+    const spinner = document.getElementById('spinner');
+    const meta = document.getElementById('meta');
+    const generateBtn = document.getElementById('generateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const outputRendered = document.getElementById('outputRendered');
+
+    let latestOutput = '';
+    let latestFormat = 'markdown';
+
+    function setBusy(isBusy, message) {
+      generateBtn.disabled = isBusy;
+      spinner.style.display = isBusy ? 'inline-block' : 'none';
+      statusText.textContent = message;
+      status.classList.remove('error', 'ok');
+    }
+
+    function setStatus(message, kind) {
+      statusText.textContent = message;
+      status.classList.remove('error', 'ok');
+      if (kind === 'error') status.classList.add('error');
+      if (kind === 'ok') status.classList.add('ok');
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+    }
+
+    function parsePipeRow(line) {
+      const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+      return trimmed.split('|').map(cell => cell.trim());
+    }
+
+    function isDelimiterRow(line) {
+      const trimmed = line.trim();
+      return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(trimmed);
+    }
+
+    function markdownToHtml(markdown) {
+      if (!markdown) return '<p>No output yet.</p>';
+      const lines = markdown.split(/\r?\n/);
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i] || '';
+        const next = lines[i + 1] || '';
+
+        const isTableStart = line.includes('|') && isDelimiterRow(next);
+        if (isTableStart) {
+          const headers = parsePipeRow(line);
+          let tableHtml = '<table><thead><tr>';
+          headers.forEach(h => { tableHtml += `<th>${escapeHtml(h)}</th>`; });
+          tableHtml += '</tr></thead><tbody>';
+          i += 2;
+          while (i < lines.length && lines[i].includes('|')) {
+            const row = parsePipeRow(lines[i]);
+            tableHtml += '<tr>';
+            row.forEach(c => { tableHtml += `<td>${escapeHtml(c)}</td>`; });
+            tableHtml += '</tr>';
+            i++;
+          }
+          tableHtml += '</tbody></table>';
+          html += tableHtml;
+          continue;
+        }
+
+        if (line.startsWith('### ')) {
+          html += `<h3>${escapeHtml(line.substring(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+          html += `<h2>${escapeHtml(line.substring(3))}</h2>`;
+        } else if (line.startsWith('# ')) {
+          html += `<h1>${escapeHtml(line.substring(2))}</h1>`;
+        } else if (line.trim() === '') {
+          html += '<p></p>';
+        } else {
+          html += `<p>${escapeHtml(line)}</p>`;
+        }
+        i++;
+      }
+
+      return html;
+    }
+
+    function renderOutput(text) {
+      output.textContent = text;
+      outputRendered.innerHTML = markdownToHtml(text);
+    }
+
+    clearBtn.addEventListener('click', () => {
+      form.reset();
+      document.getElementById('seniorityFocus').value = 'Senior QA architect';
+      document.getElementById('outputFormat').value = 'markdown';
+      renderOutput('No output yet.');
+      meta.textContent = 'No response yet.';
+      latestOutput = '';
+      latestFormat = 'markdown';
+      setStatus('Cleared.', 'ok');
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const text = latestOutput || output.textContent;
+      if (!text || text === 'No output yet.') {
+        setStatus('Nothing to copy yet.', 'error');
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setStatus('Output copied to clipboard.', 'ok');
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const text = latestOutput || output.textContent;
+      if (!text || text === 'No output yet.') {
+        setStatus('Nothing to download yet.', 'error');
+        return;
+      }
+      const extension = latestFormat === 'json' ? 'json' : 'md';
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `generated-test-cases.${extension}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus('Output downloaded.', 'ok');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const fileInput = document.getElementById('file');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        setStatus('Please select an LLD file.', 'error');
+        return;
+      }
+
+      const requestPayload = {
+        domainContext: document.getElementById('domainContext').value,
+        assumptions: document.getElementById('assumptions').value,
+        outputFormat: document.getElementById('outputFormat').value,
+        seniorityFocus: document.getElementById('seniorityFocus').value
+      };
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('request', new Blob([JSON.stringify(requestPayload)], { type: 'application/json' }));
+
+      setBusy(true, 'Generating test cases...');
+      renderOutput('Working...');
+
+      try {
+        const response = await fetch('/api/test-cases/generate', {
+          method: 'POST',
+          body: formData
+        });
+
+        const responseBody = await response.json();
+
+        if (!response.ok) {
+          latestOutput = JSON.stringify(responseBody, null, 2);
+          renderOutput(latestOutput);
+          meta.textContent = 'Request failed.';
+          setStatus('Request failed. See details in output panel.', 'error');
+          return;
+        }
+
+        latestOutput = responseBody.generatedTestCases || JSON.stringify(responseBody, null, 2);
+        latestFormat = 'markdown';
+        renderOutput(latestOutput);
+        meta.textContent = `Model: ${responseBody.model || 'N/A'} | Provider: ${responseBody.provider || 'N/A'} | File: ${responseBody.sourceFileName || 'N/A'}`;
+        setStatus('Test cases generated successfully.', 'ok');
+      } catch (error) {
+        latestOutput = String(error);
+        renderOutput(latestOutput);
+        meta.textContent = 'Network or server error.';
+        setStatus('Failed to call API. Check server and API key configuration.', 'error');
+      } finally {
+        setBusy(false, statusText.textContent);
+      }
+    });
+  </script>
+</body>
+</html>

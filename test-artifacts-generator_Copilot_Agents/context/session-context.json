@@ -1,0 +1,153 @@
+{
+  "session_id": "a3f8c1d7-6e4b-42a9-b5d2-9f1e7a3c8b5d",
+  "created_at": "2026-05-03T00:00:00.000Z",
+  "updated_at": "2026-05-03T00:00:00.000Z",
+  "phase": "delivery",
+  "project_metadata": {
+    "name": "",
+    "description": "",
+    "scope": "",
+    "tech_stack": [],
+    "environments": [],
+    "stakeholders": [],
+    "release_date": "",
+    "compliance_requirements": [],
+    "confidence": {}
+  },
+  "source_documents": [
+    {
+      "filename": "project_desc.md",
+      "path": "inputs/project-docs/project_desc.md",
+      "type": "System Description / Requirements Document",
+      "sections_found": 11
+    },
+    {
+      "filename": "userstory.md",
+      "path": "inputs/project-docs/userstory.md",
+      "type": "Detailed User Stories (19 stories)",
+      "sections_found": 19
+    }
+  ],
+  "unreadable_files": [],
+  "company_template": {
+    "source": "inputs/company-template/PID_TestPlan_example.docx",
+    "type": "Test Plan Template (.docx) - EPAM PID Style",
+    "structure": [
+      "1. Introduction",
+      "2. Scope of Work",
+      "2.1 Components and Functions to be Tested",
+      "2.2 Components and Functions NOT to be Tested",
+      "2.3 Third-Party Components",
+      "3. Quality and Acceptance Criteria",
+      "4. Critical Success Factors",
+      "5. Risk Assessment",
+      "6. Resources",
+      "6.1 Key Project Resources",
+      "6.2 Test Team",
+      "6.3 Test Environment",
+      "6.3.1 Test Tools",
+      "7. Test Documentation and Deliverables",
+      "8. Test Strategy",
+      "8.1 Entry Criteria",
+      "8.2 Test Methods",
+      "8.3 Test Types",
+      "8.4 Test Levels (Smoke, Critical Path, Extended)",
+      "8.5 Bug and Documentation Tracking",
+      "8.5.1 Bug Severity Definitions",
+      "9. Testing Schedule",
+      "Revision History"
+    ]
+  },
+  "sample_plan_style": "default_professional",
+  "document_selection": "test_plan",
+  "document_requirements": {
+    "test_plan": {
+      "required_sections": [
+        "Introduction",
+        "Scope of Work",
+        "Components and Functions to be Tested",
+        "Components and Functions NOT to be Tested",
+        "Third-Party Components",
+        "Quality and Acceptance Criteria",
+        "Critical Success Factors",
+        "Risk Assessment",
+        "Resources - Key Project Resources",
+        "Resources - Test Team",
+        "Resources - Test Environment",
+        "Resources - Test Tools",
+        "Test Documentation and Deliverables",
+        "Test Strategy",
+        "Entry Criteria",
+        "Test Methods",
+        "Test Types",
+        "Test Levels - Smoke Test",
+        "Test Levels - Critical Path Test",
+        "Test Levels - Extended Test",
+        "Bug and Documentation Tracking",
+        "Bug Severity Definitions",
+        "Testing Schedule",
+        "Revision History"
+      ],
+      "excluded_sections": [],
+      "specific_content": [
+        "Strictly follow PID_TestPlan_example.docx template structure from header to every detail",
+        "Detailed, project-specific, dynamic document outlining testing activities, scope, and resources",
+        "Testing tooling: Java, TestNG, Selenium WebDriver, RestAssured, Cucumber BDD",
+        "Related tools: Maven, Allure Reporting, Docker for test containers, WireMock for API mocking",
+        "Cover all 19 user stories for scope analysis",
+        "Address all HIGH-risk areas with specific mitigation strategies",
+        "Include automation strategy within test methods",
+        "Production-ready, senior QA perspective"
+      ],
+      "detail_level": "standard_to_comprehensive"
+    },
+    "test_strategy": {
+      "required_sections": [],
+      "excluded_sections": [],
+      "specific_content": [],
+      "detail_level": "standard"
+    }
+  },
+  "user_inputs": [
+    {
+      "key": "sample_plan_style",
+      "value": "default_professional",
+      "reason": "User skipped - no sample test plans provided"
+    },
+    {
+      "key": "document_selection",
+      "value": "test_plan",
+      "reason": "User selected A - Test Plan only"
+    },
+    {
+      "key": "structure_preferences",
+      "value": {
+        "follow_template": true,
+        "template_file": "PID_TestPlan_example.docx",
+        "tools": ["Java", "TestNG", "Selenium WebDriver", "RestAssured", "Cucumber", "Maven", "Allure", "Docker", "WireMock"],
+        "detail_level": "standard_to_comprehensive",
+        "comprehensive_if_needed": true,
+        "strict_template_adherence": true
+      }
+    }
+  ],
+  "validation_log": [
+    {
+      "timestamp": "2026-05-03T00:00:00.000Z",
+      "action": "Outputs directory cleared for fresh session."
+    },
+    {
+      "timestamp": "2026-05-03T00:01:00.000Z",
+      "action": "Document analysis completed. 2 documents analyzed. Template discovered."
+    },
+    {
+      "timestamp": "2026-05-03T00:02:00.000Z",
+      "action": "User confirmed analysis. Document selection: Test Plan only. Structure preferences recorded."
+    }
+  ],
+  "error_log": [],
+  "test_plan_status": "verified",
+  "test_strategy_status": "skipped",
+  "deliverables_status": "complete",
+  "revision_history": []
+}

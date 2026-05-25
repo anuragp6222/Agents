@@ -1,0 +1,13 @@
+- **Use checked exceptions for recoverable conditions.**
+
+- **Use unchecked exceptions for programming errors.**
+
+- **Never catch `Throwable` or `Error` unless absolutely necessary.**
+
+- **Always clean up resources in `finally` or use try-with-resources.**
+
+- **Log exceptions with context.**
+
+- **Avoid empty catch blocks.**
+
+- **Do not use exceptions for flow control.**

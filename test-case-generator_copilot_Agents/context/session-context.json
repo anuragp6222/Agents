@@ -1,0 +1,58 @@
+{
+  "session_id": "",
+  "created_at": "",
+  "updated_at": "",
+  "phase": "",
+  "user_story": {
+    "id": "",
+    "title": "",
+    "role": "",
+    "goal": "",
+    "benefit": "",
+    "description": "",
+    "acceptance_criteria": [],
+    "business_rules": [],
+    "data_fields": [],
+    "api_endpoints": [],
+    "ui_elements": [],
+    "workflows": [],
+    "non_functional_requirements": [],
+    "dependencies": [],
+    "assumptions": []
+  },
+  "test_scope": {
+    "type": "",
+    "priority_focus": [],
+    "browsers": [],
+    "api_versions": [],
+    "environments": [],
+    "excluded_areas": []
+  },
+  "test_design": {
+    "bva_tables": [],
+    "equivalence_classes": [],
+    "decision_tables": [],
+    "state_transitions": [],
+    "error_guesses": [],
+    "technique_mapping": {}
+  },
+  "generation_status": {
+    "ui_test_cases": "pending",
+    "api_test_cases": "pending",
+    "classification": "pending"
+  },
+  "statistics": {
+    "total_test_cases": 0,
+    "by_priority": {"P0": 0, "P1": 0, "P2": 0, "P3": 0},
+    "by_type": {},
+    "by_technique": {},
+    "by_category": {},
+    "by_approach": {},
+    "coverage_percentage": 0
+  },
+  "user_inputs": [],
+  "validation_log": [],
+  "error_log": [],
+  "deliverables_status": "pending",
+  "revision_history": []
+}

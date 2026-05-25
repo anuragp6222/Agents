@@ -1,0 +1,33 @@
+Java 8 Stream API – Practice Tasks
+
+ Basic to Intermediate Tasks
+1.	Count male and female students in the organization.
+2.	Print the names of all departments.
+3.	Find the average age of male and female students.
+4.	Get the details of the student with the highest percentage.
+5.	Get the names of students who enrolled after 2018.
+6.	Count students in each department.
+7.	Find the average percentage in each department.
+8.	Get details of the youngest male student in the Computer Science department.
+9.	Find the student with the earliest year of enrolment.
+10.	Count male and female students in the Electrical Engineering department.
+11.	Find the average percentage of male and female students. 
+12.	* List names of students in each department.
+13.	Find the total and average percentage of the entire organization.
+14.	*Separate students who are <=25 years and >25 years into two groups.
+15.	Find the oldest student: age, name, and department.
+
+ Advanced & Additional Practice Tasks
+16.	Find duplicate student names.
+17.	Sort students by percentage in descending order.
+18.	Find names of students with the same percentage (duplicate scores).
+19.	Find student(s) with the second highest percentage.
+20.	Group students by age.
+21.	Filter students whose names start with 'A'.
+22.	Count students with palindrome names (e.g., Ada, Bob).
+23.	Print comma-separated names of all students.
+24.	Check if any student has a percentage above 95%.
+
+ Suggested Extensions for Learners:
+•	Implement task results using both Collectors and Map etc.
+•	Refactor outputs using Optional where applicable (e.g., min, max).

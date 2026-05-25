@@ -1,0 +1,40 @@
+{
+  "_instructions": "Fill in every field below then run /generate-api-tests. Remove all _comment fields before running.",
+
+  "project_name": "My API Project",
+  "sprint": "Sprint 1",
+  "base_url": "https://api.example.com/v1",
+
+  "_comment_auth": "Options: Bearer Token | API Key | Basic Auth | OAuth2 | None",
+  "auth_type": "Bearer Token",
+
+  "_comment_auth_detail": "Describe how to pass the token (e.g. 'Authorization: Bearer <token>')",
+  "auth_header": "Authorization: Bearer <token>",
+
+  "qa_team": {
+    "size": 2,
+    "members": ["QA_1", "QA_2"],
+    "_comment_members": "Replace with actual names, e.g. ['Alice', 'Bob', 'Carol']"
+  },
+
+  "_comment_distribution": "Options: equal | by_endpoint | by_test_type | by_user_story",
+  "distribution_strategy": "equal",
+
+  "priorities": {
+    "_comment": "Which endpoints are most critical? Options: High | Medium | Low",
+    "authentication": "High",
+    "user_management": "High",
+    "business_logic": "High",
+    "read_operations": "Medium",
+    "optional_filters": "Low"
+  },
+
+  "test_environment": {
+    "name": "QA",
+    "db_seeded": true,
+    "_comment_db_seeded": "Set true if test DB is pre-populated with test data"
+  },
+
+  "_comment_extra": "Any additional global notes for the test designer",
+  "additional_notes": ""
+}

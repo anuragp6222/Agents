@@ -1,0 +1,55 @@
+{
+  "api": {
+    "baseUrl": "http://localhost:8080",
+    "apiPrefix": "/api/v1",
+    "toursPrefix": "/tours"
+  },
+  "newman": {
+    "timeout": 120000,
+    "delayRequest": 200,
+    "reporters": ["cli", "htmlextra", "allure", "json"]
+  },
+  "claude": {
+    "model": "claude-sonnet-4-20250514",
+    "maxTokens": 4096
+  },
+  "paths": {
+    "input": "./input",
+    "output": "./output",
+    "reports": "./output/reports",
+    "bugReports": "./output/bug-reports",
+    "fixedCollections": "./output/fixed-collections",
+    "allureResults": "./output/allure-results",
+    "allureReport": "./output/allure-report"
+  },
+  "inputFiles": {
+    "collection": "*.postman_collection.json",
+    "environment": "*.postman_environment.json",
+    "apiSpec": "*.openapi.json"
+  },
+  "bugReport": {
+    "format": "markdown",
+    "includeFields": [
+      "testCaseId",
+      "testCaseName",
+      "endpoint",
+      "method",
+      "expectedStatus",
+      "actualStatus",
+      "expectedBehavior",
+      "actualBehavior",
+      "category",
+      "severity",
+      "recommendation"
+    ]
+  },
+  "defectCategories": {
+    "SERVER_ERROR_500": "Server returns 500 instead of proper error code",
+    "INVALID_ENUM_ACCEPTED": "Invalid enum values accepted without validation",
+    "MISSING_VALIDATION": "Input validation missing or incomplete",
+    "AUTH_ERROR": "Authentication/Authorization issue",
+    "DATA_CONFLICT": "Test data conflict (409 Conflict)",
+    "CONTRACT_MISMATCH": "Response doesn't match API contract",
+    "BUSINESS_RULE_VIOLATION": "Business rule not enforced"
+  }
+}

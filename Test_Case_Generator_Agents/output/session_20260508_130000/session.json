@@ -1,0 +1,25 @@
+{
+  "session_id": "session_20260508_130000",
+  "started_at": "2026-05-08T13:00:00Z",
+  "status": "completed",
+  "project_name": "OpenAPI Travel Agency (Sprint 1)",
+  "base_url": "http://localhost:8080/api/v1",
+  "auth_type": "Bearer Token",
+  "testing_tool": "RestAssured, Postman, TestNG, Java, BDD with Cucumber",
+  "output_format": "excel",
+  "qa_team": [
+    "QA_1",
+    "QA_2"
+  ],
+  "distribution_strategy": "equal",
+  "special_requests": "Generate test cases for US_1, US_2, and US_3 ONLY. Focus on Edge Cases, BVA, EP, Decision Table, State Transition. 30 cases per user story. Divide between QA_1 and QA_2 equally.",
+  "input_files": {
+    "config.json": "input/config.json",
+    "AllUserStory.md": "input/AllUserStory.md",
+    "business_rules.md": "input/business_rules.md",
+    "Required_Test_Cases_of_UserStory.md": "input/Required_Test_Cases_of_UserStory.md",
+    "openapi_travel_agency_sprint1_v1_api_end_point_in_JSON.json": "input/openapi_travel_agency_sprint1_v1_api_end_point_in_JSON.json",
+    "openapi_travel_agency_sprint1_v1_api_end_point_in_Swagger.html": "input/openapi_travel_agency_sprint1_v1_api_end_point_in_Swagger.html"
+  },
+  "completed_at": "2026-05-08T15:00:00Z"
+}

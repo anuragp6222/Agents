@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/Advance UI/selenium-1.1-project-setup" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/api-1.2-project-setup" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/api-2.2-restassured-additional-features" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/api-2.3-restassured-response-validation" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/api-3.1-serialization-deserialization" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/api-3.2-error-handling" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/jhipster-sample-app" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/microlearn-restassured" vcs="Git" />
+  </component>
+</project>

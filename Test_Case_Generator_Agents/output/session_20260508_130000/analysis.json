@@ -1,0 +1,94 @@
+{
+  "session_id": "session_20260508_130000",
+  "project": "OpenAPI Travel Agency (Sprint 1)",
+  "base_url": "http://localhost:8080/api/v1",
+  "endpoints": [
+    {
+      "id": "EP_01",
+      "method": "POST",
+      "path": "/auth/sign-up",
+      "summary": "Register a new user account, validate input fields, check email uniqueness, and automatically assign a role (CUSTOMER or TRAVEL_AGENT) based on the pre-defined email list.",
+      "auth_required": false,
+      "user_stories": ["US_1", "US_3"],
+      "request_fields": [
+        {"name": "firstName", "type": "string", "required": true, "constraints": "non-empty string, no explicit min/max in schema; whitespace-only should be rejected per best practices"},
+        {"name": "lastName", "type": "string", "required": true, "constraints": "non-empty string, no explicit min/max in schema; whitespace-only should be rejected per best practices"},
+        {"name": "email", "type": "string", "required": true, "constraints": "valid email format (RFC 5322), must be unique in the system, stored/compared case-insensitively per best practices"},
+        {"name": "password", "type": "string", "required": true, "constraints": "format: password; must meet NIST SP 800-63B complexity requirements; never returned in any response; stored hashed (BCrypt/Argon2)"}
+      ],
+      "query_params": [],
+      "path_params": [],
+      "responses": {
+        "success": {"status": 201, "required_fields": ["message"], "forbidden_fields": ["password", "hashedPassword", "idToken"]},
+        "errors": [
+          {"status": 400, "condition": "Missing required field, invalid email format, failed input validation"},
+          {"status": 409, "condition": "Email address already exists in the system"}
+        ]
+      }
+    },
+    {
+      "id": "EP_02",
+      "method": "POST",
+      "path": "/auth/sign-in",
+      "summary": "Authenticate a registered user with email and password, returning a JWT token, the user role, full name, and email upon successful login.",
+      "auth_required": false,
+      "user_stories": ["US_2", "US_3"],
+      "request_fields": [
+        {"name": "email", "type": "string", "required": true, "constraints": "valid email format, must match a registered account"},
+        {"name": "password", "type": "string", "required": true, "constraints": "format: password; must match the stored hashed password for the given email"}
+      ],
+      "query_params": [],
+      "path_params": [],
+      "responses": {
+        "success": {"status": 200, "required_fields": ["idToken", "role", "userName", "email"], "forbidden_fields": ["password", "hashedPassword"]},
+        "errors": [
+          {"status": 400, "condition": "Wrong password or email — credentials do not match, or fields are missing/malformed"}
+        ]
+      }
+    }
+  ],
+  "bva_boundaries": [
+    {"endpoint": "POST /auth/sign-up", "field": "firstName", "min": 1, "max": null},
+    {"endpoint": "POST /auth/sign-up", "field": "lastName", "min": 1, "max": null},
+    {"endpoint": "POST /auth/sign-up", "field": "email", "min": 6, "max": 255},
+    {"endpoint": "POST /auth/sign-up", "field": "password", "min": 8, "max": null},
+    {"endpoint": "POST /auth/sign-in", "field": "email", "min": 6, "max": 255},
+    {"endpoint": "POST /auth/sign-in", "field": "password", "min": 8, "max": null}
+  ],
+  "equivalence_partitions": [
+    {"endpoint": "POST /auth/sign-up", "field": "firstName", "valid": ["John", "Anne-Marie", "Ó'Brien", "A (single char)"], "invalid": ["empty string", "whitespace only", "null / missing field", "numeric-only string"]},
+    {"endpoint": "POST /auth/sign-up", "field": "lastName", "valid": ["Doe", "Van der Berg", "Smith-Jones"], "invalid": ["empty string", "whitespace only", "null / missing field"]},
+    {"endpoint": "POST /auth/sign-up", "field": "email", "valid": ["user@example.com", "travel.agent@agency.org", "user+tag@sub.domain.com"], "invalid": ["missing @ symbol", "missing domain", "missing local part", "empty string", "null / missing", "already registered email"]},
+    {"endpoint": "POST /auth/sign-up", "field": "password", "valid": ["Password1!", "P@ssw0rd123", "At least 8 chars with mixed case and digit"], "invalid": ["less than 8 characters", "no uppercase", "no digit", "empty string", "null / missing", "whitespace only"]},
+    {"endpoint": "POST /auth/sign-up", "field": "email (role assignment)", "valid": ["email in Travel Agent list → TRAVEL_AGENT", "email not in list → CUSTOMER"], "invalid": []},
+    {"endpoint": "POST /auth/sign-in", "field": "email", "valid": ["registered user email in correct format"], "invalid": ["unregistered email", "empty string", "null / missing", "invalid format"]},
+    {"endpoint": "POST /auth/sign-in", "field": "password", "valid": ["correct password matching stored hash"], "invalid": ["wrong password", "empty string", "null / missing", "correct password for different email"]}
+  ],
+  "auth_matrix": [
+    {"endpoint": "POST /auth/sign-up", "auth_required": false, "scheme": "none"},
+    {"endpoint": "POST /auth/sign-in", "auth_required": false, "scheme": "none"}
+  ],
+  "state_machine": {"resource": "", "states": [], "valid_transitions": [], "invalid_transitions": []},
+  "business_rules": [
+    {"id": "BR_01", "description": "Email must be unique; duplicate email → 409 Conflict.", "applies_to": ["POST /auth/sign-up"], "violation_response": 409},
+    {"id": "BR_02", "description": "Email format must conform to RFC 5322; malformed emails → 400.", "applies_to": ["POST /auth/sign-up", "POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_03", "description": "Password must meet NIST SP 800-63B strength requirements; weak passwords → 400.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_04", "description": "All required fields must be present and non-empty; missing/blank → 400.", "applies_to": ["POST /auth/sign-up", "POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_05", "description": "System auto-assigns TRAVEL_AGENT role if email in pre-defined list, else CUSTOMER.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_06", "description": "Passwords must never be returned in any API response.", "applies_to": ["POST /auth/sign-up", "POST /auth/sign-in"], "violation_response": 500},
+    {"id": "BR_07", "description": "Successful sign-in must return idToken, role, userName, and email.", "applies_to": ["POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_08", "description": "Passwords must be stored hashed using BCrypt or Argon2.", "applies_to": ["POST /auth/sign-up"], "violation_response": 500},
+    {"id": "BR_09", "description": "Wrong email or password → 400 with generic message (no field-level disclosure).", "applies_to": ["POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_10", "description": "Whitespace-only string values must be treated as empty and rejected.", "applies_to": ["POST /auth/sign-up", "POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_11", "description": "Role in sign-in response must be CUSTOMER, TRAVEL_AGENT, or ADMIN.", "applies_to": ["POST /auth/sign-in"], "violation_response": 400},
+    {"id": "BR_12", "description": "Error responses must not expose stack traces or DB details.", "applies_to": ["POST /auth/sign-up", "POST /auth/sign-in"], "violation_response": 500}
+  ],
+  "security_surface": [
+    {"endpoint": "POST /auth/sign-up", "vulnerable_fields": ["firstName", "lastName", "email", "password"], "risks": ["SQL injection", "XSS", "stored XSS via firstName/lastName", "brute force", "credential stuffing", "account enumeration", "CAPTCHA bypass", "weak password acceptance"]},
+    {"endpoint": "POST /auth/sign-in", "vulnerable_fields": ["email", "password"], "risks": ["SQL injection", "brute force", "credential stuffing", "account enumeration", "timing attack", "XSS via error messages", "JWT interception"]}
+  ],
+  "response_contracts": [
+    {"endpoint": "POST /auth/sign-up", "success_status": 201, "required_fields": ["message"], "forbidden_fields": ["password", "hashedPassword", "idToken", "role"], "content_type": "application/json"},
+    {"endpoint": "POST /auth/sign-in", "success_status": 200, "required_fields": ["idToken", "role", "userName", "email"], "forbidden_fields": ["password", "hashedPassword"], "content_type": "application/json"}
+  ]
+}

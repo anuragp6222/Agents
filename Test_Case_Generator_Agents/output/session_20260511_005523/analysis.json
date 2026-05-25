@@ -1,0 +1,64 @@
+{
+  "session_id": "session_20260511_005523",
+  "project": "OpenAPI Travel Agency (Sprint 1)",
+  "base_url": "http://localhost:8080/api/v1",
+  "endpoints": [
+    {
+      "id": "EP_01",
+      "method": "POST",
+      "path": "/auth/sign-up",
+      "summary": "Register a new user account by submitting firstName, lastName, email, and password; returns a confirmation message on success.",
+      "auth_required": false,
+      "user_stories": ["US_1", "US_3"],
+      "request_fields": [
+        {"name": "firstName", "type": "string", "required": true, "constraints": "no explicit min/max in schema; must not be blank per US_1 acceptance criteria"},
+        {"name": "lastName", "type": "string", "required": true, "constraints": "no explicit min/max in schema; must not be blank per US_1 acceptance criteria"},
+        {"name": "email", "type": "string", "required": true, "constraints": "format: email (RFC 5321); must be unique across all registered users"},
+        {"name": "password", "type": "string", "required": true, "constraints": "format: password; must meet NIST SP 800-63B strength requirements (min 8 chars recommended); must not be returned in any response"}
+      ],
+      "query_params": [],
+      "path_params": [],
+      "responses": {
+        "success": {"status": 201, "required_fields": ["message"], "forbidden_fields": ["password", "hashedPassword"]},
+        "errors": [
+          {"status": 400, "condition": "One or more required fields are missing, blank, or fail validation (invalid email format, password too weak)"},
+          {"status": 409, "condition": "The provided email address already exists in the system"}
+        ]
+      }
+    }
+  ],
+  "bva_boundaries": [
+    {"endpoint": "POST /auth/sign-up", "field": "firstName", "min": 1, "max": null},
+    {"endpoint": "POST /auth/sign-up", "field": "lastName", "min": 1, "max": null},
+    {"endpoint": "POST /auth/sign-up", "field": "email", "min": 6, "max": 255},
+    {"endpoint": "POST /auth/sign-up", "field": "password", "min": 8, "max": null}
+  ],
+  "equivalence_partitions": [
+    {"endpoint": "POST /auth/sign-up", "field": "firstName", "valid": ["John", "Anne-Marie", "José"], "invalid": ["empty string", "whitespace only", "null/missing"]},
+    {"endpoint": "POST /auth/sign-up", "field": "lastName", "valid": ["Doe", "O'Brien", "Van Der Berg"], "invalid": ["empty string", "whitespace only", "null/missing"]},
+    {"endpoint": "POST /auth/sign-up", "field": "email", "valid": ["user@example.com", "user+tag@domain.co.uk", "user.name@sub.domain.com"], "invalid": ["missing @ symbol", "missing domain", "missing local part", "empty string", "duplicate email", "plain text"]},
+    {"endpoint": "POST /auth/sign-up", "field": "password", "valid": ["Password1!", "Str0ng#Pass", "abcABC123"], "invalid": ["too short (<8 chars)", "no uppercase", "no digit", "no special character", "empty string", "whitespace only", "null/missing", "same as email"]},
+    {"endpoint": "POST /auth/sign-up", "field": "request body", "valid": ["all four fields present with valid values"], "invalid": ["missing firstName", "missing lastName", "missing email", "missing password", "completely empty JSON body"]}
+  ],
+  "auth_matrix": [
+    {"endpoint": "POST /auth/sign-up", "auth_required": false, "scheme": "none"}
+  ],
+  "state_machine": {"resource": "", "states": [], "valid_transitions": [], "invalid_transitions": []},
+  "business_rules": [
+    {"id": "BR_01", "description": "Email must be unique; attempting to register with an already-registered email must return 409 Conflict.", "applies_to": ["POST /auth/sign-up"], "violation_response": 409},
+    {"id": "BR_02", "description": "Password must satisfy NIST SP 800-63B strength standards (minimum 8 characters, complexity requirements).", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_03", "description": "All four fields (firstName, lastName, email, password) are required; any missing or blank field must return 400.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_04", "description": "Email must be in valid RFC 5321 format; malformed email must return 400.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_05", "description": "The system must automatically assign the CUSTOMER role to any new registrant whose email is not in a pre-defined TA/Admin list.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_06", "description": "Password must never be returned in any API response body.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_07", "description": "Upon successful registration the response must contain a confirmation message and HTTP status 201 Created.", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_08", "description": "Error messages must not reveal whether an email exists or expose internal stack traces (OWASP).", "applies_to": ["POST /auth/sign-up"], "violation_response": 400},
+    {"id": "BR_09", "description": "CAPTCHA validation must be completed before user data is persisted (US_14).", "applies_to": ["POST /auth/sign-up"], "violation_response": 400}
+  ],
+  "security_surface": [
+    {"endpoint": "POST /auth/sign-up", "vulnerable_fields": ["firstName", "lastName", "email", "password"], "risks": ["SQL injection", "XSS", "brute force", "credential stuffing", "account enumeration via 409 response", "stored XSS via name fields"]}
+  ],
+  "response_contracts": [
+    {"endpoint": "POST /auth/sign-up", "success_status": 201, "required_fields": ["message"], "forbidden_fields": ["password", "hashedPassword"], "content_type": "application/json"}
+  ]
+}

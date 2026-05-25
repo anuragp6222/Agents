@@ -1,0 +1,23 @@
+{
+  "session_id": "session_20260511_005523",
+  "started_at": "2026-05-11T00:55:23Z",
+  "status": "completed",
+  "project_name": "OpenAPI Travel Agency (Sprint 1)",
+  "base_url": "http://localhost:8080/api/v1",
+  "auth_type": "Bearer Token (JWT)",
+  "testing_tool": "RestAssured + Postman + TestNG + BDD/Cucumber (Java)",
+  "output_format": "excel",
+  "techniques": "Positive, Negative, Edge Case",
+  "depth_level": "medium",
+  "qa_team": ["QA_1", "QA_2"],
+  "distribution_strategy": "equal",
+  "special_requests": "Generate test cases only for US_1 from Required_Test_Cases_of_UserStory.md. Distribute among QA_1 and QA_2 only.",
+  "input_files": {
+    "AllUserStory.md": "input/AllUserStory.md",
+    "Required_Test_Cases_of_UserStory.md": "input/Required_Test_Cases_of_UserStory.md",
+    "business_rules.md": "input/business_rules.md",
+    "config.json": "input/config.json",
+    "openapi_travel_agency_sprint1_v1_api_end_point_in_JSON.json": "input/openapi_travel_agency_sprint1_v1_api_end_point_in_JSON.json",
+    "openapi_travel_agency_sprint1_v1_api_end_point_in_Swagger.html": "input/openapi_travel_agency_sprint1_v1_api_end_point_in_Swagger.html"
+  }
+}
